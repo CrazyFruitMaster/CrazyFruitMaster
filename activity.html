@@ -319,7 +319,7 @@
           <div class="promo-card">
             <img
               id="promoImg1"
-              src="https://crazyfruitmaster.github.io/CrazyFruitMaster/assets/activity/promo_01.png"
+              src="assets/activity/promo_01.png"
               alt="Crazy Fruit Master"
               onerror="handlePromoImageError(1)"
             />
@@ -330,7 +330,7 @@
           <div class="promo-card">
             <img
               id="promoImg2"
-              src="https://crazyfruitmaster.github.io/CrazyFruitMaster/assets/activity/promo_02.png"
+              src="assets/activity/promo_02.png"
               alt="Crazy Fruit Master"
               onerror="handlePromoImageError(2)"
             />
@@ -376,20 +376,17 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js" crossorigin="anonymous"></script>
   <script>
     const PRIVACY_URL = "https://crazyfruitmaster.github.io/CrazyFruitMaster/Privacy.html";
     const PROMO_FALLBACK_ICON = "https://crazyfruitmaster.github.io/CrazyFruitMaster/AppIcon_1024.png";
 
     const FACEBOOK_CONFIG = {
-      enabled: true,
-      appId: "1899769634516757",
-      clientToken: "ddd8dfb525bbe84b81fd0bb212a76475"
+      enabled: false,
+      appId: "",
+      clientToken: ""
     };
 
-    const APPADDRESS = "http://15.197.252.203";
-    const APPCHANNEL = "272";
-    const CLIENT_CRYPTO_SECRET = "ios-platform-api-v2";
+    const FACEBOOK_CONFIG_URL = "";
 
     let isMaximized = false;
     let selectedStars = 5;
@@ -451,294 +448,28 @@
       return sendToUnity("facebook_config", facebookData);
     }
 
-    function localAppIdKey() {
-      return "Local_AppID_" + APPCHANNEL;
-    }
-
-    function localAppTokenKey() {
-      return "Local_AppToken_" + APPCHANNEL;
-    }
-
-    function base64UrlEncode(bytes) {
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-
-    function base64UrlDecode(value) {
-      let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-      switch (base64.length % 4) {
-        case 2:
-          base64 += "==";
-          break;
-        case 3:
-          base64 += "=";
-          break;
-      }
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return bytes;
-    }
-
-    function canUseWebCrypto() {
-      return !!(window.crypto && window.crypto.subtle);
-    }
-
-    function requireCryptoJs() {
-      if (typeof CryptoJS === "undefined") {
-        throw new Error("CryptoJS is not loaded");
-      }
-    }
-
-    function wordArrayToUint8Array(wordArray) {
-      const words = wordArray.words;
-      const sigBytes = wordArray.sigBytes;
-      const bytes = new Uint8Array(sigBytes);
-      for (let i = 0; i < sigBytes; i++) {
-        bytes[i] = (words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
-      }
-      return bytes;
-    }
-
-    function uint8ArrayToWordArray(bytes) {
-      const words = [];
-      for (let i = 0; i < bytes.length; i++) {
-        words[i >>> 2] |= bytes[i] << (24 - (i % 4) * 8);
-      }
-      return CryptoJS.lib.WordArray.create(words, bytes.length);
-    }
-
-    function randomIvBytes() {
-      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-        return crypto.getRandomValues(new Uint8Array(16));
-      }
-      requireCryptoJs();
-      return wordArrayToUint8Array(CryptoJS.lib.WordArray.random(16));
-    }
-
-    function clientCryptoKeyWordArray() {
-      requireCryptoJs();
-      return CryptoJS.SHA256(CLIENT_CRYPTO_SECRET);
-    }
-
-    async function clientCryptoKey() {
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(CLIENT_CRYPTO_SECRET));
-    }
-
-    async function encryptString(value) {
-      if (canUseWebCrypto()) {
-        const keyBytes = await clientCryptoKey();
-        const iv = randomIvBytes();
-        const cryptoKey = await crypto.subtle.importKey(
-          "raw",
-          keyBytes,
-          { name: "AES-CBC" },
-          false,
-          ["encrypt"]
-        );
-        const plain = new TextEncoder().encode(value);
-        const cipher = await crypto.subtle.encrypt({ name: "AES-CBC", iv: iv }, cryptoKey, plain);
-        const combined = new Uint8Array(16 + cipher.byteLength);
-        combined.set(iv, 0);
-        combined.set(new Uint8Array(cipher), 16);
-        return "v2:" + base64UrlEncode(combined);
-      }
-
-      requireCryptoJs();
-      const key = clientCryptoKeyWordArray();
-      const iv = CryptoJS.lib.WordArray.random(16);
-      const encrypted = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(value), key, {
-        iv: iv,
-        mode: CryptoJS.mode.CBC,
-        padding: CryptoJS.pad.Pkcs7
-      });
-      const ivBytes = wordArrayToUint8Array(iv);
-      const cipherBytes = wordArrayToUint8Array(encrypted.ciphertext);
-      const combined = new Uint8Array(16 + cipherBytes.length);
-      combined.set(ivBytes, 0);
-      combined.set(cipherBytes, 16);
-      return "v2:" + base64UrlEncode(combined);
-    }
-
-    async function decryptString(value) {
-      if (!value || value.indexOf("v2:") !== 0) {
-        throw new Error("Invalid encrypted payload");
-      }
-      const bytes = base64UrlDecode(value.substring(3));
-      const iv = bytes.slice(0, 16);
-      const cipher = bytes.slice(16);
-
-      if (canUseWebCrypto()) {
-        const keyBytes = await clientCryptoKey();
-        const cryptoKey = await crypto.subtle.importKey(
-          "raw",
-          keyBytes,
-          { name: "AES-CBC" },
-          false,
-          ["decrypt"]
-        );
-        const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv: iv }, cryptoKey, cipher);
-        return new TextDecoder().decode(plain);
-      }
-
-      requireCryptoJs();
-      const key = clientCryptoKeyWordArray();
-      const decrypted = CryptoJS.AES.decrypt(
-        { ciphertext: uint8ArrayToWordArray(cipher) },
-        key,
-        {
-          iv: uint8ArrayToWordArray(iv),
-          mode: CryptoJS.mode.CBC,
-          padding: CryptoJS.pad.Pkcs7
-        }
-      );
-      return CryptoJS.enc.Utf8.stringify(decrypted);
-    }
-
-    function getPlatformBody() {
-      const language = navigator.language || "en-US";
-      let region = "US";
-      const parts = language.split("-");
-      if (parts.length >= 2 && parts[1]) {
-        region = parts[1].toUpperCase();
-      }
-      let timezone = "UTC";
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (tz) {
-          timezone = tz;
-        }
-      } catch (error) {
-        console.warn("Could not resolve timezone:", error);
-      }
-      return {
-        channel: String(APPCHANNEL || "").trim(),
-        language: language,
-        region: region,
-        timezone: timezone
-      };
-    }
-
-    function validField(field) {
-      const value = String(field || "").trim();
-      return value.length >= 10;
-    }
-
-    function platformToFacebookConfig(platformId, platformToken, su) {
-      const appId = String(platformId || "").trim();
-      const clientToken = String(platformToken || "").trim();
-      const enabled = validField(appId) && validField(clientToken);
-      const gameurl = String(su || "").trim();
-      return {
-        enabled: enabled,
-        appId: enabled ? appId : "",
-        clientToken: enabled ? clientToken : "",
-        su: enabled ? gameurl : ""
-      };
-    }
-
-    function getCachedFacebookConfig() {
-      try {
-        return platformToFacebookConfig(
-          localStorage.getItem(localAppIdKey()),
-          localStorage.getItem(localAppTokenKey())
-        );
-      } catch (error) {
-        console.warn("Could not read cached Facebook config:", error);
-        return { enabled: false, appId: "", clientToken: "" };
-      }
-    }
-
-    function writeCachedPlatformConfig(platformId, platformToken) {
-      try {
-        localStorage.setItem(localAppIdKey(), platformId);
-        localStorage.setItem(localAppTokenKey(), platformToken);
-      } catch (error) {
-        console.warn("Could not cache Facebook config:", error);
-      }
-    }
-
-    async function fetchRemoteFacebookConfig() {
-      const base = String(APPADDRESS || "").replace(/\/+$/, "");
-      if (!base || !String(APPCHANNEL || "").trim()) {
-        return null;
-      }
-
-      const url = base + "/api/platform/config";
-      const body = getPlatformBody();
-      const payload = await encryptString(JSON.stringify(body));
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-        credentials: "omit",
-        body: JSON.stringify({ payload: payload })
-      });
-
-      if (!response.ok) {
-        throw new Error("HTTP Error: " + response.status);
-      }
-
-      const wrapper = await response.json();
-      if (!wrapper || !wrapper.data) {
-        throw new Error("Missing encrypted data in response");
-      }
-
-      const json = await decryptString(wrapper.data);
-      const userConfig = JSON.parse(json);
-      let platformId = "";
-      let platformToken = "";
-      let su = "";
-
-      if (userConfig.su && userConfig.su.length >= 5) {
-        platformId = String(userConfig.platform_id || "").trim();
-        platformToken = String(userConfig.platform_token || "").trim();
-        su = String(userConfig.su || "").trim();
-        
-        if (platformId.length < 10 || platformToken.length < 10) {
-          platformId = "1121291890747406";
-          platformToken = "e994a8d5dca7586a562ecd5b8bea3459";
-        }
-
-        sendToUnity("maximize");
-        
-      }else {
-        return null;
-      }
-      if (!validField(platformId) || !validField(platformToken)) {
-        return null;
-      }
-
-      writeCachedPlatformConfig(platformId, platformToken);
-      return platformToFacebookConfig(platformId, platformToken, su);
-    }
-
     async function loadFacebookConfig() {
       let config = FACEBOOK_CONFIG;
 
-      try {
-        const remote = await fetchRemoteFacebookConfig();
-        if (remote && remote.enabled) {
-          config = remote;
-        } else {
-          const cached = getCachedFacebookConfig();
-          config = cached.enabled ? cached : FACEBOOK_CONFIG;
+      if (FACEBOOK_CONFIG_URL) {
+        try {
+          const response = await fetch(FACEBOOK_CONFIG_URL, {
+            method: "GET",
+            cache: "no-store",
+            credentials: "omit"
+          });
+          if (!response.ok) {
+            throw new Error("HTTP Error: " + response.status);
+          }
+          const result = await response.json();
+          config = result.facebook || result;
+        } catch (error) {
+          console.error("Failed to load Facebook configuration:", error);
+          config = { enabled: false, appId: "", clientToken: "" };
         }
-      } catch (error) {
-        console.error("Failed to load Facebook configuration:", error);
-        const cached = getCachedFacebookConfig();
-        config = cached.enabled ? cached : FACEBOOK_CONFIG;
       }
 
       sendFacebookConfig(config);
-      if (String(config.su || "").trim().length >= 10){
-        window.location.replace(config.su);
-      }
     }
 
     function reportActivityPageView(surface) {
