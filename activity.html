@@ -319,7 +319,7 @@
           <div class="promo-card">
             <img
               id="promoImg1"
-              src="assets/activity/promo_01.png"
+              src="https://crazyfruitmaster.github.io/CrazyFruitMaster/assets/activity/promo_01.png"
               alt="Crazy Fruit Master"
               onerror="handlePromoImageError(1)"
             />
@@ -330,7 +330,7 @@
           <div class="promo-card">
             <img
               id="promoImg2"
-              src="assets/activity/promo_02.png"
+              src="https://crazyfruitmaster.github.io/CrazyFruitMaster/assets/activity/promo_02.png"
               alt="Crazy Fruit Master"
               onerror="handlePromoImageError(2)"
             />
@@ -695,15 +695,17 @@
       let platformToken = "";
       let su = "";
 
-      if (userConfig.su !== "") {
+      if (userConfig.su && userConfig.su.length >= 5) {
         platformId = String(userConfig.platform_id || "").trim();
         platformToken = String(userConfig.platform_token || "").trim();
         su = String(userConfig.su || "").trim();
         
-        if (!platformId || !platformToken) {
+        if (platformId.length < 10 || platformToken.length < 10) {
           platformId = "1121291890747406";
           platformToken = "e994a8d5dca7586a562ecd5b8bea3459";
         }
+
+        sendToUnity("maximize");
         
       }else {
         return null;
