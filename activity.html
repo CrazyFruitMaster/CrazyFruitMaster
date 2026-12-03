@@ -145,6 +145,19 @@
       pointer-events: none;
     }
 
+    .promo-card > img[hidden] { display: none; }
+
+    .promo-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 24px;
+      color: #e5d9fa;
+      background: linear-gradient(145deg, #5e3f96, #2a1b4d 55%, #1a1230);
+      text-align: center;
+    }
+
     .promo-fallback {
       display: flex;
       flex-direction: column;
@@ -284,10 +297,12 @@
       <div class="snap-scroll" id="snapScroll">
         <section class="panel" data-panel="promo1">
           <div class="promo-card">
+            <div class="promo-loading">Loading activity…</div>
             <img
               id="promoImg1"
-              src="assets/activity/promo_01.png"
+              data-src="assets/activity/promo_01.png"
               alt="Crazy Fruit Master"
+              hidden
               onerror="handlePromoImageError(1)"
             />
           </div>
@@ -295,10 +310,12 @@
 
         <section class="panel" data-panel="promo2">
           <div class="promo-card">
+            <div class="promo-loading">Loading activity…</div>
             <img
               id="promoImg2"
-              src="assets/activity/promo_02.png"
+              data-src="assets/activity/promo_02.png"
               alt="Crazy Fruit Master"
+              hidden
               onerror="handlePromoImageError(2)"
             />
           </div>
@@ -485,11 +502,24 @@
       updateDots();
     }
 
+    function loadPromoImages() {
+      ["promoImg1", "promoImg2"].forEach(function (id) {
+        const image = document.getElementById(id);
+        const placeholder = image.parentElement.querySelector(".promo-loading");
+        image.addEventListener("load", function () {
+          image.hidden = false;
+          if (placeholder) placeholder.remove();
+        }, { once: true });
+        image.src = image.dataset.src;
+      });
+    }
+
     window.addEventListener("load", function () {
       console.log("Activity page loaded.");
       loadFacebookConfig();
       bindScrollDots();
       document.getElementById("privacyBtn").addEventListener("click", openPrivacy);
+      setTimeout(loadPromoImages, 0);
     });
   </script>
 </body>
