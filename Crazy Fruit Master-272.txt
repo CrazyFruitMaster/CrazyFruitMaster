@@ -1,1 +1,4 @@
-111
+Bundle ID: com.fruit.crazyfruitmaster
+共享密钥：51148039dbeb4c6d978b17420893a545
+Issuer ID:25cd0936-ff84-4899-81ba-81da721fd4ae
+Key ID: 6PZ44Y6VZW
