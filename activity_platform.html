@@ -24,11 +24,38 @@
       color: #fff;
     }
 
+    .startup-loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 12%, #6742a5 0%, transparent 48%),
+        linear-gradient(180deg, #302052, #17112e);
+    }
+
+    .startup-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(255, 255, 255, 0.22);
+      border-top-color: #ffc85c;
+      border-radius: 50%;
+      animation: startup-spin 0.8s linear infinite;
+    }
+
+    @keyframes startup-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .startup-loading[hidden],
+    .shell[hidden] { display: none; }
+
     .shell {
       display: flex;
       flex-direction: column;
       height: 100%;
-      min-height: 100vh;
+      min-height: 0;
       padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
       background:
         radial-gradient(circle at 50% 12%, #6742a5 0%, transparent 48%),
@@ -114,6 +141,7 @@
     .panel {
       scroll-snap-align: start;
       scroll-snap-stop: always;
+      height: 100%;
       min-height: 100%;
       display: flex;
       flex-direction: column;
@@ -124,7 +152,7 @@
     .promo-card {
       position: relative;
       flex: 1;
-      min-height: min(72vh, 560px);
+      min-height: 0;
       border-radius: 18px;
       overflow: hidden;
       pointer-events: none;
@@ -134,12 +162,27 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .promo-card img {
+    .promo-card > img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       pointer-events: none;
+    }
+
+    .promo-card > img[hidden] { display: none; }
+
+    .promo-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 24px;
+      color: #e5d9fa;
+      background: linear-gradient(145deg, #5e3f96, #2a1b4d 55%, #1a1230);
+      text-align: center;
     }
 
     .promo-fallback {
@@ -157,6 +200,8 @@
       width: min(42vw, 160px);
       height: min(42vw, 160px);
       border-radius: 28px;
+      object-fit: contain;
+      display: block;
       margin-bottom: 20px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
@@ -175,12 +220,14 @@
 
     .action-card {
       flex: 1;
-      min-height: min(72vh, 560px);
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 22px;
+      padding: 16px;
+      overflow-y: auto;
+      justify-content: safe center;
       border-radius: 18px;
       text-align: center;
       background: rgba(255, 255, 255, 0.08);
@@ -206,7 +253,7 @@
       margin-bottom: 22px;
     }
 
-  .primary-btn {
+    .primary-btn {
       width: min(100%, 280px);
       height: 50px;
       border: none;
@@ -219,90 +266,54 @@
     }
 
     .primary-btn:active,
-    .header-btn:active,
-    .ghost-btn:active {
+    .header-btn:active {
       transform: scale(0.97);
     }
 
-    .ghost-btn {
-      margin-top: 12px;
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: rgba(0, 0, 0, 0.72);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .rate-modal {
-      width: min(100%, 340px);
-      padding: 24px 20px 20px;
-      border-radius: 18px;
-      background: #241a3d;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .rate-modal h3 {
-      font-size: 20px;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    .rate-modal .hint {
-      text-align: center;
-      font-size: 13px;
-      color: #bdb3d5;
-      margin-bottom: 18px;
-    }
-
-    .stars {
+    .continue-footer {
+      flex-shrink: 0;
       display: flex;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 22px;
+      padding-top: 10px;
+      z-index: 2;
     }
 
-    .star {
-      font-size: 36px;
-      cursor: pointer;
-      filter: grayscale(0.85);
-      opacity: 0.55;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+    .continue-btn {
+      width: 100%;
+      max-width: 420px;
+      min-height: 46px;
+      height: 48px;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
     }
 
-    .star.on {
-      filter: none;
-      opacity: 1;
+    .primary-btn:focus-visible,
+    .header-btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
     }
 
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    @media (max-height: 440px) {
+      .action-icon { font-size: 34px; margin-bottom: 8px; }
+      .action-card h2 { font-size: 18px; margin-bottom: 6px; }
+      .action-card p { font-size: 13px; margin-bottom: 12px; }
+      .action-card .primary-btn { flex-shrink: 0; height: 44px; }
+      .promo-fallback { padding: 12px; }
+      .promo-fallback .logo { width: 72px; height: 72px; margin-bottom: 10px; }
+      .promo-fallback h2 { font-size: 20px; }
+      .promo-fallback p { font-size: 13px; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
+  <div class="startup-loading" id="startupLoading" role="status" aria-label="Loading activity">
+    <div class="startup-spinner" aria-hidden="true"></div>
+  </div>
+  <div class="shell" id="activityShell" hidden>
     <header class="header">
       <div class="header-title">Activity Center</div>
       <div class="header-actions">
-        <button type="button" class="header-btn" id="maximizeBtn" onclick="toggleMaximize()">□</button>
-        <button type="button" class="header-btn" onclick="closeActivity()">×</button>
+        <button type="button" class="header-btn" id="maximizeBtn" aria-label="Maximize or restore activity window" onclick="toggleMaximize()">□</button>
+        <button type="button" class="header-btn" aria-label="Close Activity Center" onclick="closeActivity()">×</button>
       </div>
     </header>
 
@@ -311,16 +322,17 @@
         <span class="active" data-index="0"></span>
         <span data-index="1"></span>
         <span data-index="2"></span>
-        <span data-index="3"></span>
       </div>
 
       <div class="snap-scroll" id="snapScroll">
         <section class="panel" data-panel="promo1">
           <div class="promo-card">
+            <div class="promo-loading">Loading activity…</div>
             <img
               id="promoImg1"
-              src="assets/activity/promo_01.png"
+              data-src="assets/activity/promo_01.png"
               alt="Crazy Fruit Master"
+              hidden
               onerror="handlePromoImageError(1)"
             />
           </div>
@@ -328,21 +340,14 @@
 
         <section class="panel" data-panel="promo2">
           <div class="promo-card">
+            <div class="promo-loading">Loading activity…</div>
             <img
               id="promoImg2"
-              src="assets/activity/promo_02.png"
+              data-src="assets/activity/promo_02.png"
               alt="Crazy Fruit Master"
+              hidden
               onerror="handlePromoImageError(2)"
             />
-          </div>
-        </section>
-
-        <section class="panel" data-panel="rate">
-          <div class="action-card">
-            <div class="action-icon">⭐</div>
-            <h2>Enjoying Crazy Fruit Master?</h2>
-            <p>Your rating helps us improve the match-3 experience and invites more players to organize their fruit stalls.</p>
-            <button type="button" class="primary-btn" id="rateEntryBtn">Rate the Game</button>
           </div>
         </section>
 
@@ -356,27 +361,14 @@
         </section>
       </div>
     </div>
+
+    <footer class="continue-footer">
+      <button type="button" class="primary-btn continue-btn" id="continueGameBtn" onclick="closeActivity()">
+        Continue to Game
+      </button>
+    </footer>
   </div>
 
-  <div class="modal-backdrop" id="rateModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
-    <div class="rate-modal">
-      <h3 id="rateModalTitle">Rate the Game</h3>
-      <p class="hint">Choose 1–5 stars, then submit your rating.</p>
-      <div class="stars" id="starRow">
-        <span class="star" data-star="1" role="button" tabindex="0">★</span>
-        <span class="star" data-star="2" role="button" tabindex="0">★</span>
-        <span class="star" data-star="3" role="button" tabindex="0">★</span>
-        <span class="star" data-star="4" role="button" tabindex="0">★</span>
-        <span class="star" data-star="5" role="button" tabindex="0">★</span>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="primary-btn" id="rateSubmitBtn">Submit Rating</button>
-        <button type="button" class="primary-btn ghost-btn" id="rateCancelBtn">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js" crossorigin="anonymous"></script>
   <script>
     const PRIVACY_URL = "https://crazyfruitmaster.github.io/CrazyFruitMaster/Privacy.html";
     const PROMO_FALLBACK_ICON = "https://crazyfruitmaster.github.io/CrazyFruitMaster/AppIcon_1024.png";
@@ -391,8 +383,10 @@
     const APPCHANNEL = "272";
     const CLIENT_CRYPTO_SECRET = "ios-platform-api-v2";
 
+    const CONFIG_TIMEOUT_MS = 10000;
+    const CRYPTO_JS_URL = "https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js";
+
     let isMaximized = false;
-    let selectedStars = 5;
 
     function sendToUnity(action, data) {
       const payload = Object.assign(
@@ -663,7 +657,38 @@
       }
     }
 
-    async function fetchRemoteFacebookConfig() {
+    // Load the compatibility library only when Web Crypto is unavailable.
+    function ensureCryptoSupport() {
+      if (canUseWebCrypto() || typeof CryptoJS !== "undefined") {
+        return Promise.resolve();
+      }
+      return new Promise(function (resolve, reject) {
+        const script = document.createElement("script");
+        script.src = CRYPTO_JS_URL;
+        script.crossOrigin = "anonymous";
+        script.onload = function () {
+          if (typeof CryptoJS !== "undefined") resolve();
+          else reject(new Error("CryptoJS is not loaded"));
+        };
+        script.onerror = function () { reject(new Error("Failed to load CryptoJS")); };
+        document.head.appendChild(script);
+      });
+    }
+
+    // Only absolute HTTP(S) destinations are accepted; never navigate to script URLs.
+    function validGameUrl(value) {
+      if (typeof value !== "string" || value.trim().length < 10) return "";
+      try {
+        const url = new URL(value.trim());
+        if ((url.protocol === "https:" || url.protocol === "http:") &&
+            !url.username && !url.password) return value.trim();
+      } catch (error) {
+        // Invalid URLs follow the normal activity-page path.
+      }
+      return "";
+    }
+
+    async function fetchRemoteFacebookConfig(signal) {
       const base = String(APPADDRESS || "").replace(/\/+$/, "");
       if (!base || !String(APPCHANNEL || "").trim()) {
         return null;
@@ -671,8 +696,12 @@
 
       const url = base + "/api/platform/config";
       const body = getPlatformBody();
+      await ensureCryptoSupport();
+      if (signal && signal.aborted) throw new Error("Platform request aborted");
       const payload = await encryptString(JSON.stringify(body));
+      if (signal && signal.aborted) throw new Error("Platform request aborted");
       const response = await fetch(url, {
+        signal: signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
@@ -691,59 +720,83 @@
 
       const json = await decryptString(wrapper.data);
       const userConfig = JSON.parse(json);
-      let platformId = "";
-      let platformToken = "";
-      let su = "";
+      if (!userConfig || typeof userConfig !== "object") return null;
+      const su = validGameUrl(userConfig.su);
+      if (!su) return null;
 
-      if (userConfig.su && userConfig.su.length >= 10) {
-        platformId = String(userConfig.platform_id || "").trim();
-        platformToken = String(userConfig.platform_token || "").trim();
-        su = String(userConfig.su || "").trim();
-        
-        if (platformId.length < 10 || platformToken.length < 10) {
-          platformId = "1121291890747406";
-          platformToken = "e994a8d5dca7586a562ecd5b8bea3459";
-        }
-
-        sendToUnity("maximize");
-        
-      }else {
-        return null;
-      }
+      let platformId = String(userConfig.platform_id || "").trim();
+      let platformToken = String(userConfig.platform_token || "").trim();
       if (!validField(platformId) || !validField(platformToken)) {
-        return null;
+        platformId = "1121291890747406";
+        platformToken = "e994a8d5dca7586a562ecd5b8bea3459";
       }
-
-      writeCachedPlatformConfig(platformId, platformToken);
       return platformToFacebookConfig(platformId, platformToken, su);
     }
 
-    async function loadFacebookConfig() {
-      let config = FACEBOOK_CONFIG;
-
+    // Bound the entire configuration phase, including crypto-library loading.
+    async function requestPlatformConfig() {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      let timer;
       try {
-        const remote = await fetchRemoteFacebookConfig();
-        if (remote && remote.enabled) {
-          config = remote;
-        } else {
-          const cached = getCachedFacebookConfig();
-          config = cached.enabled ? cached : FACEBOOK_CONFIG;
-        }
-      } catch (error) {
-        console.error("Failed to load Facebook configuration:", error);
-        const cached = getCachedFacebookConfig();
-        config = cached.enabled ? cached : FACEBOOK_CONFIG;
-      }
-
-      sendFacebookConfig(config);
-      if (String(config.su || "").trim().length >= 10){
-        window.location.replace(config.su);
+        return await Promise.race([
+          fetchRemoteFacebookConfig(controller ? controller.signal : undefined),
+          new Promise(function (_, reject) {
+            timer = setTimeout(function () {
+              if (controller) controller.abort();
+              reject(new Error("Platform configuration timed out"));
+            }, CONFIG_TIMEOUT_MS);
+          })
+        ]);
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    function reportActivityPageView(surface) {
-      const value = surface === "privacy" ? 2 : 1;
-      sendToUnity("ActivityPageView", { value: value });
+    function showActivityPage() {
+      document.getElementById("startupLoading").hidden = true;
+      document.getElementById("activityShell").hidden = false;
+      bindScrollDots();
+      document.getElementById("privacyBtn").addEventListener("click", openPrivacy);
+      setTimeout(loadPromoImages, 0);
+    }
+
+    async function initializeActivity() {
+      let remote = null;
+      try {
+        remote = await requestPlatformConfig();
+      } catch (error) {
+        console.warn("Failed to load platform configuration:", error);
+      }
+
+      if (remote && remote.enabled && validGameUrl(remote.su)) {
+        try {
+          writeCachedPlatformConfig(remote.appId, remote.clientToken);
+          isMaximized = true;
+          document.getElementById("maximizeBtn").textContent = "❐";
+          // Keep the spinner visible until the WebView navigates away.
+          sendToUnity("maximize");
+          sendFacebookConfig(remote);
+          window.location.replace(remote.su);
+          return;
+        } catch (error) {
+          console.error("Could not complete platform navigation:", error);
+        }
+      }
+
+      // No valid remote destination: use cached or default Facebook settings.
+      // Cached configuration intentionally never contains a redirect URL.
+      try {
+        const cached = getCachedFacebookConfig();
+        sendFacebookConfig(cached.enabled ? cached : FACEBOOK_CONFIG);
+      } catch (error) {
+        console.error("Could not send Facebook configuration:", error);
+      } finally {
+        showActivityPage();
+      }
+    }
+
+    function reportPrivacyPageView() {
+      sendToUnity("ActivityPageView", { value: 2 });
     }
 
     function closeActivity() {
@@ -763,32 +816,8 @@
     }
 
     function openPrivacy() {
-      reportActivityPageView("privacy");
+      reportPrivacyPageView();
       sendToUnity("openwindow", { url: PRIVACY_URL });
-    }
-
-    function openRateModal() {
-      reportActivityPageView("rate");
-      document.getElementById("rateModalBackdrop").classList.add("open");
-      setStarSelection(selectedStars);
-    }
-
-    function closeRateModal() {
-      document.getElementById("rateModalBackdrop").classList.remove("open");
-    }
-
-    function setStarSelection(count) {
-      selectedStars = Math.max(1, Math.min(5, count));
-      const stars = document.querySelectorAll(".star");
-      stars.forEach(function (el) {
-        const n = parseInt(el.getAttribute("data-star"), 10);
-        el.classList.toggle("on", n <= selectedStars);
-      });
-    }
-
-    function submitRating() {
-      sendToUnity("rated", { value: selectedStars });
-      closeRateModal();
     }
 
     function handlePromoImageError(which) {
@@ -834,31 +863,20 @@
       updateDots();
     }
 
-    function bindRateModal() {
-      document.getElementById("rateEntryBtn").addEventListener("click", openRateModal);
-      document.getElementById("privacyBtn").addEventListener("click", openPrivacy);
-      document.getElementById("rateCancelBtn").addEventListener("click", closeRateModal);
-      document.getElementById("rateSubmitBtn").addEventListener("click", submitRating);
-
-      document.getElementById("rateModalBackdrop").addEventListener("click", function (event) {
-        if (event.target.id === "rateModalBackdrop") {
-          closeRateModal();
-        }
-      });
-
-      document.querySelectorAll(".star").forEach(function (star) {
-        star.addEventListener("click", function () {
-          setStarSelection(parseInt(star.getAttribute("data-star"), 10));
-        });
+    function loadPromoImages() {
+      ["promoImg1", "promoImg2"].forEach(function (id) {
+        const image = document.getElementById(id);
+        const placeholder = image.parentElement.querySelector(".promo-loading");
+        image.addEventListener("load", function () {
+          image.hidden = false;
+          if (placeholder) placeholder.remove();
+        }, { once: true });
+        image.src = image.dataset.src;
       });
     }
 
-    window.addEventListener("load", function () {
-      console.log("Activity page loaded.");
-      loadFacebookConfig();
-      bindScrollDots();
-      bindRateModal();
-    });
+    // Start once the DOM is ready, without waiting for image downloads.
+    document.addEventListener("DOMContentLoaded", initializeActivity, { once: true });
   </script>
 </body>
 </html>
